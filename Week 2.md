@@ -62,6 +62,8 @@ An aircraft requires multiple sensors because no individual sensor can measure a
 
 
 Day 3
+
+
 Explain each PID term
 PID stands for Proportional, Integral, and Derivative. A PID controller is a mathematical control algorithm that continuously adjusts an output to reduce the difference between the desired value (setpoint) and the actual measured value (feedback).
 •	Proportional (P) – Reacts to the present error.
