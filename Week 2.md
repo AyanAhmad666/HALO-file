@@ -1,13 +1,17 @@
 Day 1
+
+
 Explain the role of an autopilot.
+
 Autopilot is an electronic software system that automatically controls an aircraft's flight by maintaining its desired attitude, altitude, speed, heading, and position without needing human intervention or at times a bit of it. It continuously receives information from onboard sensors, processes that information, determines the necessary corrections, and sends commands to motors or control surfaces.
 
-
-
 Identify major components of a flight-control system.
+
 Sensor inputs: Sensors collect information about the aircraft's movement, orientation, altitude and position. Eg: IMU, Braometer, etc
 Flight Controller – Processing Section: It is the central processing unit of the UAV. It receives sensor data, estimates the aircraft's state and calculates the necessary control commands.
 Actuators – Output: Actuators convert electrical control signals into physical movement or force.
+
+
 
 Day 2
 
