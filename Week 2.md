@@ -51,15 +51,11 @@ Identify the function of the five sensor types:
 
 
 2. Why Is a Single Sensor Insufficient for Complete Aircraft State Estimation?
+
 A single sensor cannot measure every parameter required to understand an aircraft's complete flight condition. Each sensor has limitations and measures only specific physical quantities. To overcome individual sensor limitations, flight controllers use a technique called Sensor Fusion.
 Sensor fusion combines information from multiple sensors to produce a more accurate and reliable estimate of the aircraft's state.
 
-
-
-
-
-
- 
+<img width="939" height="1253" alt="image" src="https://github.com/user-attachments/assets/bb767745-05cf-4fde-a16d-8754ceaddc36" />
 
 
 An aircraft requires multiple sensors because no individual sensor can measure all flight parameters accurately. By combining measurements through sensor fusion algorithms such as EKF, the flight controller obtains a reliable estimate of the aircraft's position, velocity, altitude, attitude and heading. This information allows the autopilot to maintain stable and controlled flight.
@@ -88,9 +84,11 @@ Disturbance handling	Poor	Better
 UAV example	Fixed motor command without feedback	PID-based stabilization
 
 MAVLink
+
 MAVLink (Micro Air Vehicle Link) is a communication protocol used in drones and UAVs to exchange information between the flight controller, ground control station, companion computers and other onboard systems. For example, when a drone is flying, the flight controller needs to send information such as altitude, GPS position, battery voltage and speed to the ground control station. MAVLink helps transfer this information.
 
 PID
+
 PID stands for Proportional, Integral and Derivative. It is a feedback-based control algorithm used in UAVs to maintain stability, control movement and minimize errors between the desired aircraft state and its actual state.
 
 Three Components of PID Control
@@ -112,5 +110,20 @@ These corrections are sent to the Electronic Speed Controllers (ESCs), which adj
 
 
 DAY 4
- 
+
+ <img width="940" height="528" alt="image" src="https://github.com/user-attachments/assets/b337834e-17c1-4ead-a4b4-576feb4bd7af" />
+
+ <img width="940" height="524" alt="image" src="https://github.com/user-attachments/assets/1bb2417a-1eda-4421-9fc8-d5eb2c889dd9" />
+
+
+DAY 5
+
+
+https://github.com/user-attachments/assets/a7797822-689c-4c9d-b2a4-b374fe4c0c83
+
+The mission involves executing an autonomous waypoint flight using ArduPilot SITL and Mission Planner. The vehicle is programmed to take off to 10 metres, navigate through four predefined waypoints, and return to its launch location using RTL. Mission upload was successful, but automatic disarming prevented takeoff, requiring further troubleshooting.
+
+
+
+
  
