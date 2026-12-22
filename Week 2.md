@@ -11,6 +11,7 @@ Sensor inputs: Sensors collect information about the aircraft's movement, orient
 Flight Controller – Processing Section: It is the central processing unit of the UAV. It receives sensor data, estimates the aircraft's state and calculates the necessary control commands.
 Actuators – Output: Actuators convert electrical control signals into physical movement or force.
 
+<img width="939" height="1253" alt="image" src="https://github.com/user-attachments/assets/8d436f41-a1b6-4159-b166-3000b53384b6" />
 
 
 Day 2
