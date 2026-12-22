@@ -123,7 +123,7 @@ DAY 5
 
 https://github.com/user-attachments/assets/a7797822-689c-4c9d-b2a4-b374fe4c0c83
 
-The mission involves executing an autonomous waypoint flight using ArduPilot SITL and Mission Planner. The vehicle is programmed to take off to 10 metres, navigate through four predefined waypoints, and return to its launch location using RTL. Mission upload was successful, but automatic disarming prevented takeoff, requiring further troubleshooting.
+The mission involves executing an autonomous waypoint flight using ArduPilot SITL and Mission Planner. The vehicle is programmed to take off to 10 metres, navigate through four predefined waypoints, and return to its launch location using RTL.
 
 
 
