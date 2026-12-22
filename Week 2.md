@@ -127,5 +127,22 @@ The mission involves executing an autonomous waypoint flight using ArduPilot SIT
 
 
 
+DAY 6
 
- 
+
+https://github.com/user-attachments/assets/fc1d1175-8dd9-4c05-bd7c-12d791c99dfc
+
+
+<img width="560" height="455" alt="image" src="https://github.com/user-attachments/assets/b795d360-c5e8-4cc6-9533-d702703accca" />
+
+1. Altitude (m): Shows the aircraft’s current height in metres relative to its altitude reference. A negative value such as −0.06 m indicates it is slightly below the reference level(noise), usually due to sensor variation or ground-level estimation.
+
+2. GroundSpeed (m/s): Displays the aircraft’s speed over the ground in metres per second. A reading of 0.00 m/s means the aircraft is stationary. During flight, it helps monitor movement and navigation progress.
+
+3. Dist to WP (m): Shows the remaining distance between the aircraft’s current position and its active waypoint. A value of 0.00 m generally means the aircraft is at the waypoint or no waypoint is currently active.
+
+4. Yaw (deg): Indicates the aircraft’s heading or rotation around its vertical axis, measured in degrees. A reading of 330.39° means the aircraft is pointing approximately northwest, using 0° as north.
+
+5. Vertical Speed (m/s): Shows how quickly the aircraft is climbing or descending. Positive values indicate climbing, while negative values indicate descending. A reading of −0.01 m/s indicates almost no vertical movement.
+
+6. DistToMAV: Displays the distance from the aircraft to the MAV (Micro Air Vehicle) reference position used by Mission Planner. A value of 0.00 m indicates no reported separation, commonly when the aircraft is at its reference position.
