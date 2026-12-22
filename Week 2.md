@@ -1,0 +1,111 @@
+Day 1
+Explain the role of an autopilot.
+Autopilot is an electronic software system that automatically controls an aircraft's flight by maintaining its desired attitude, altitude, speed, heading, and position without needing human intervention or at times a bit of it. It continuously receives information from onboard sensors, processes that information, determines the necessary corrections, and sends commands to motors or control surfaces.
+
+
+
+Identify major components of a flight-control system.
+Sensor inputs: Sensors collect information about the aircraft's movement, orientation, altitude and position. Eg: IMU, Braometer, etc
+Flight Controller – Processing Section: It is the central processing unit of the UAV. It receives sensor data, estimates the aircraft's state and calculates the necessary control commands.
+Actuators – Output: Actuators convert electrical control signals into physical movement or force.
+
+Day 2
+
+Identify the function of the five sensor types:
+
+1)	IMU (Inertial Measurement Unit)
+•	Contains accelerometers and gyroscopes.
+•	Accelerometers measure linear acceleration along three axes (X, Y, Z).
+•	Gyroscopes measure angular velocity (roll, pitch, yaw rates).
+•	Helps determine aircraft orientation and motion.
+•	Essential for flight stabilization.
+
+2)	Barometer (Pressure Sensor)
+•	Measures atmospheric pressure.
+•	Estimates aircraft altitude based on pressure changes.
+•	Helps maintain a constant altitude.
+•	Commonly used in Altitude Hold mode.
+
+3) GPS / GNSS Sensor
+•	Determines geographical position (latitude and longitude).
+•	Provides ground speed and direction of movement.
+•	Helps with navigation and waypoint following.
+•	Enables position-hold and return-to-home functions.
+
+4)	Magnetometer (Compass)
+•	Measures the Earth's magnetic field.
+•	Helps determine the aircraft's heading (direction it faces).
+•	Provides heading reference for navigation.
+•	Helps prevent heading drift when combined with other sensors.
+
+5)	Airspeed Sensor (Pitot Tube)
+•	Measures dynamic air pressure using a Pitot-static system.
+•	Estimates the aircraft's airspeed relative to surrounding air.
+•	Helps prevent stalls and excessive airspeed.
+•	Important for fixed-wing aircraft flight control.
+
+
+2. Why Is a Single Sensor Insufficient for Complete Aircraft State Estimation?
+A single sensor cannot measure every parameter required to understand an aircraft's complete flight condition. Each sensor has limitations and measures only specific physical quantities. To overcome individual sensor limitations, flight controllers use a technique called Sensor Fusion.
+Sensor fusion combines information from multiple sensors to produce a more accurate and reliable estimate of the aircraft's state.
+
+
+
+
+
+
+ 
+
+
+An aircraft requires multiple sensors because no individual sensor can measure all flight parameters accurately. By combining measurements through sensor fusion algorithms such as EKF, the flight controller obtains a reliable estimate of the aircraft's position, velocity, altitude, attitude and heading. This information allows the autopilot to maintain stable and controlled flight.
+
+
+Day 3
+Explain each PID term
+PID stands for Proportional, Integral, and Derivative. A PID controller is a mathematical control algorithm that continuously adjusts an output to reduce the difference between the desired value (setpoint) and the actual measured value (feedback).
+•	Proportional (P) – Reacts to the present error.
+P determines how strongly the controller reacts to the current error.
+•	Integral (I) – Reacts to errors integrated over time. Small error over a long time can produce a significant correction.
+•	Derivative (D) – D reacts to how quickly the error is changing.
+
+                   
+•	Kp is proportional gain.
+•	Ki is integral gain
+•	Kd is derivative gain
+
+Open-Loop vs Closed-Loop Control
+Feature	Open-loop	Closed-loop
+Feedback	No	Yes
+Error correction	No	Yes
+Complexity	Low	Higher
+Accuracy	Generally lower	Generally higher
+Disturbance handling	Poor	Better
+UAV example	Fixed motor command without feedback	PID-based stabilization
+
+MAVLink
+MAVLink (Micro Air Vehicle Link) is a communication protocol used in drones and UAVs to exchange information between the flight controller, ground control station, companion computers and other onboard systems. For example, when a drone is flying, the flight controller needs to send information such as altitude, GPS position, battery voltage and speed to the ground control station. MAVLink helps transfer this information.
+
+PID
+PID stands for Proportional, Integral and Derivative. It is a feedback-based control algorithm used in UAVs to maintain stability, control movement and minimize errors between the desired aircraft state and its actual state.
+
+Three Components of PID Control
+Proportional (P) – Present Error - The proportional term produces a correction based on the current error. A larger error results in a larger correction, while a smaller error produces a smaller correction.
+Integral (I) – Accumulated Past Error - The integral term considers the accumulated error over time. It helps eliminate persistent errors that the proportional controller may not completely correct.
+Derivative (D) – Rate of Change of Error - The derivative term responds to how quickly the error changes. It provides damping and helps prevent excessive corrections, overshooting and oscillations.
+
+The PID controller is represented by:
+u(t) = Kp × e(t) + Ki × ∫e(t)dt + Kd × de(t)/dt
+Where:
+•	u(t) = Controller output
+•	e(t) = Error between desired and actual values
+•	Kp = Proportional gain
+•	Ki = Integral gain
+•	Kd = Derivative gain
+PID controllers are widely used in drone flight stabilization. The flight controller receives measurements from the IMU, compares the actual orientation with the desired orientation and calculates the required corrections.
+These corrections are sent to the Electronic Speed Controllers (ESCs), which adjust motor speeds to maintain the desired aircraft attitude.
+
+
+
+DAY 4
+ 
+ 
