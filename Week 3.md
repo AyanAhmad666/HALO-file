@@ -28,7 +28,83 @@ GLOBAL_POSITION_INT message This message provides the estimated global position 
 The ATTITUDE message provides the orientation of the UAV relative to its reference coordinate frame. It contains three important rotational angles: roll, pitch, yaw.
 
 
-
 DAY 2
 
-"C:\Users\ayan_\Pictures\Screenshots\kkk.png"
+- Script establishes a connection without errors.
+- Successfully receives a heartbeat.
+- Displays vehicle system and component identification.
+
+<img width="1461" height="701" alt="kkk" src="https://github.com/user-attachments/assets/c9e27665-f2ee-4fbe-b860-375da96641a6" />
+
+The Python script has successfully connected to ArduPilot SITL using the pymavlink library. It received a heartbeat, identifying System ID 1 and Component ID 0. It continuously reads heartbeat messages and displays the vehicle's status. Currently, the simulated drone is disarmed and operating in STABILIZE mode.
+
+
+DAY 3
+
+Explain each logged telemetry parameter
+
+Parameter	Explanation
+Latitude          - Geographic position of the UAV north or south of the Equator.
+Longitude         - Geographic position east or west of the Prime Meridian.
+Relative altitude -	Vertical height measured relative to the home position.
+Ground speed	    - Horizontal speed of the UAV relative to the ground, measured in m/s.
+Heading	Direction - In which the UAV's nose is pointing, measured in degrees (0–360°).
+Roll	            - Rotation around the longitudinal axis, causing the UAV to tilt left or right.
+Pitch	            - Rotation around the lateral axis, causing the UAV's nose to move up or down.
+Yaw	              - Rotation around the vertical axis, changing the UAV's direction.
+Battery voltage	  - Electrical voltage supplied by the battery, indicating its current electrical state.
+Armed state	      - Indicates whether the flight controller has enabled the motors for operation.
+Flight mode	      - Current operating mode, such as Stabilize, AltHold, Loiter or Guided.
+Timestamp	        - Records the exact time at which a telemetry sample was collected.
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("telemetry.csv")
+
+# Calculate elapsed time
+df["timestamp"] = pd.to_datetime(df["timestamp"])
+time = (df["timestamp"] - df["timestamp"].iloc[0]).dt.total_seconds()
+
+plt.plot(time, df["relative_altitude_m"])
+
+plt.xlabel("Time (seconds)")
+plt.ylabel("Relative Altitude (m)")
+plt.title("UAV Altitude vs Time")
+plt.grid(True)
+
+plt.show()
+
+
+<img width="847" height="1025" alt="image" src="https://github.com/user-attachments/assets/369b4aae-abf3-40e1-9b91-100571880675" />
+
+1. Latitude - Latitude represents the geographical position of the UAV in the north-south direction relative to the Equator. It is measured in decimal degrees. Positive values indicate positions north of the Equator, while negative values indicate positions south. GPS uses latitude to determine the UAV's geographical location accurately.
+
+2. Longitude - Longitude represents the geographical position of the UAV in the east-west direction relative to the Prime Meridian. It is measured in decimal degrees. Positive values indicate positions east, while negative values indicate positions west. Combined with latitude, longitude helps determine the UAV's precise geographical position using GPS.
+
+3. Relative Altitude - Relative altitude represents the vertical height of the UAV above its home position. It is measured in metres. This parameter helps determine whether the UAV is climbing, descending or maintaining a particular height. It is useful for altitude control, flight monitoring and analysing vertical movement during flight.
+
+4. Ground Speed - Ground speed represents the horizontal velocity of the UAV relative to the Earth's surface. It is measured in metres per second (m/s). It helps monitor the UAV's movement, acceleration and deceleration. Unlike airspeed, ground speed is affected by wind conditions and indicates actual movement over the ground.
+
+5. Heading - Heading represents the direction in which the UAV's nose is pointing relative to magnetic or true north, depending on the reference used. It is measured in degrees from 0° to 360°. It helps determine the UAV's orientation and is important for navigation, directional control and autonomous flight.
+
+6. Roll - Roll represents the rotation of the UAV around its longitudinal axis, which runs from nose to tail. It determines whether the aircraft tilts left or right. Roll is measured in degrees and is essential for controlling lateral movement, maintaining balance and performing coordinated turns during flight.
+
+7. Pitch - Pitch represents the rotation of the UAV around its lateral axis, which runs from one side to the other. It determines whether the nose moves upward or downward. Measured in degrees, pitch controls forward and backward movement and plays an important role in maintaining flight stability.
+
+8. Yaw - Yaw represents the rotation of the UAV around its vertical axis. It determines the direction in which the UAV's nose points when turning left or right. Measured in degrees, yaw is important for directional control, navigation and maintaining the correct orientation during autonomous and manual flight.
+
+9. Battery Voltage - Battery voltage represents the electrical potential supplied by the UAV's battery to its electronic systems. It is measured in volts (V). Monitoring voltage helps identify battery depletion and potential power problems. It is important for ensuring sufficient electrical power and preventing unexpected power loss during flight.
+
+10. Armed State - Armed state indicates whether the UAV's flight controller has enabled the motors for operation. It is represented as a Boolean value: True means armed, while False means disarmed. Monitoring this parameter helps determine the aircraft's operational readiness and verify whether motor operation has been enabled.
+
+11. Flight Mode - Flight mode represents the current operating mode selected on the UAV's flight controller. Examples include Stabilize, Altitude Hold, Loiter, Auto and Guided. Each mode determines how the aircraft responds to pilot inputs, sensor information and autonomous commands, affecting its behaviour, navigation and level of automation.
+
+12. Timestamp - A timestamp records the exact date and time when a telemetry sample is collected. It helps arrange flight information chronologically and correlate changes between different parameters. Timestamps are essential for analysing flight behaviour, generating graphs, identifying abnormalities and reconstructing the sequence of events during a simulated flight.
+
+
+
+
+DAY 4
+
