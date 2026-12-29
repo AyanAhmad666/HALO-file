@@ -128,6 +128,734 @@ DAY 4
 This Python script successfully controls an ArduCopter simulated drone using pymavlink. First, it connects to SITL and verifies the vehicle's initial state. It requests autopilot information and switches the drone from LAND to GUIDED mode. Next, it sends an ARM command and confirms acceptance through COMMAND_ACK. The drone then takes off to 5 metres while Python continuously monitors altitude. After reaching the target, the script switches to LAND mode, monitors descent and verifies automatic disarming. Finally, it reports the vehicle's state as disarmed in LAND mode.
 
 
+import argparse
+import csv
+import math
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+from pymavlink import mavutil
+import matplotlib.pyplot as plt
+
+
+ ============================================================
+# CONFIGURATION
+# ============================================================
+
+CONNECTION = "udp:127.0.0.1:14550"
+
+HEARTBEAT_TIMEOUT = 10
+COMMAND_TIMEOUT = 5
+MAX_RETRIES = 3
+
+LOG_DURATION = 60
+LOG_INTERVAL = 1.0
+
+TAKEOFF_ALTITUDE = 10.0
+WAYPOINT_DISTANCE = 10.0
+WAYPOINT_ALTITUDE = 10.0
+
+CSV_FILE = "telemetry.csv"
+PLOT_FILE = "telemetry_plot.png"
+
+
+# ============================================================
+# MAVLINK CONNECTION
+# ============================================================
+
+def connect_vehicle():
+
+    print("\nConnecting to ArduPilot SITL...")
+
+    vehicle = mavutil.mavlink_connection(CONNECTION)
+
+    heartbeat = vehicle.wait_heartbeat(
+        timeout=HEARTBEAT_TIMEOUT
+    )
+
+    if heartbeat is None:
+        raise TimeoutError("No heartbeat received.")
+
+    print("Connection established.")
+
+    print("System ID:", vehicle.target_system)
+    print("Component ID:", vehicle.target_component)
+
+    print(
+        "Autopilot:",
+        mavutil.mavlink.enums["MAV_AUTOPILOT"][
+            heartbeat.autopilot
+        ].name
+    )
+
+    print(
+        "Vehicle type:",
+        mavutil.mavlink.enums["MAV_TYPE"][
+            heartbeat.type
+        ].name
+    )
+
+    return vehicle
+
+
+# ============================================================
+# VEHICLE STATUS
+# ============================================================
+
+def get_armed_state(vehicle):
+
+    heartbeat = vehicle.recv_match(
+        type="HEARTBEAT",
+        blocking=True,
+        timeout=2
+    )
+
+    if heartbeat is None:
+        return None
+
+    return bool(
+        heartbeat.base_mode &
+        mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
+    )
+
+
+def get_flight_mode(vehicle):
+
+    heartbeat = vehicle.recv_match(
+        type="HEARTBEAT",
+        blocking=True,
+        timeout=2
+    )
+
+    if heartbeat is None:
+        return "UNKNOWN"
+
+    return mavutil.mode_string_v10(heartbeat)
+
+
+def print_vehicle_status(vehicle):
+
+    print("\n--- VEHICLE STATUS ---")
+
+    print("Armed:", get_armed_state(vehicle))
+    print("Flight mode:", get_flight_mode(vehicle))
+
+
+# ============================================================
+# COMMAND ACKNOWLEDGEMENT
+# ============================================================
+
+def send_command(
+    vehicle,
+    command,
+    params=None,
+    retries=MAX_RETRIES
+):
+
+    if params is None:
+        params = [0] * 7
+
+    for attempt in range(1, retries + 1):
+
+        print(
+            f"\nSending command {command}, "
+            f"attempt {attempt}/{retries}"
+        )
+
+        vehicle.mav.command_long_send(
+            vehicle.target_system,
+            vehicle.target_component,
+            command,
+            0,
+            *params
+        )
+
+        deadline = time.monotonic() + COMMAND_TIMEOUT
+
+        while time.monotonic() < deadline:
+
+            remaining = deadline - time.monotonic()
+
+            ack = vehicle.recv_match(
+                type="COMMAND_ACK",
+                blocking=True,
+                timeout=max(0.1, remaining)
+            )
+
+            if ack is None:
+                break
+
+            if ack.command != command:
+                continue
+
+            result = ack.result
+
+            if result == mavutil.mavlink.MAV_RESULT_ACCEPTED:
+                print("Command accepted.")
+                return True
+
+            if result == mavutil.mavlink.MAV_RESULT_IN_PROGRESS:
+                print("Command still in progress.")
+                continue
+
+            print("Command rejected:", result)
+            return False
+
+        print("No matching acknowledgement received.")
+
+    print("Maximum retries reached.")
+    return False
+
+
+# ============================================================
+# FLIGHT MODE
+# ============================================================
+
+def set_flight_mode(vehicle, mode):
+
+    mapping = vehicle.mode_mapping()
+
+    if mode not in mapping:
+        raise ValueError(f"Unsupported mode: {mode}")
+
+    custom_mode = mapping[mode]
+
+    print(f"\nRequesting {mode} mode...")
+
+    vehicle.mav.set_mode_send(
+        vehicle.target_system,
+        mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,
+        custom_mode
+    )
+
+    deadline = time.monotonic() + COMMAND_TIMEOUT
+
+    while time.monotonic() < deadline:
+
+        heartbeat = vehicle.recv_match(
+            type="HEARTBEAT",
+            blocking=True,
+            timeout=1
+        )
+
+        if heartbeat is None:
+            continue
+
+        current_mode = mavutil.mode_string_v10(heartbeat)
+
+        if current_mode == mode:
+            print("Flight mode changed successfully.")
+            return True
+
+    raise TimeoutError(
+        f"Vehicle did not confirm {mode} mode."
+    )
+
+
+# ============================================================
+# ARM AND DISARM
+# ============================================================
+
+def arm_vehicle(vehicle):
+
+    print("\nArming vehicle...")
+
+    success = send_command(
+        vehicle,
+        mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,
+        [1, 0, 0, 0, 0, 0, 0],
+        retries=MAX_RETRIES
+    )
+
+    if not success:
+        raise RuntimeError("Arming command failed.")
+
+    deadline = time.monotonic() + COMMAND_TIMEOUT
+
+    while time.monotonic() < deadline:
+
+        if get_armed_state(vehicle) is True:
+            print("Vehicle armed.")
+            return
+
+    raise TimeoutError("Armed state not confirmed.")
+
+
+def disarm_vehicle(vehicle):
+
+    print("\nDisarming vehicle...")
+
+    success = send_command(
+        vehicle,
+        mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,
+        [0, 0, 0, 0, 0, 0, 0],
+        retries=1
+    )
+
+    if not success:
+        raise RuntimeError("Disarming command failed.")
+
+
+# ============================================================
+# TAKEOFF
+# ============================================================
+
+def takeoff(vehicle, altitude):
+
+    print(f"\nRequesting takeoff to {altitude} metres...")
+
+    # Takeoff commands are deliberately not retried automatically.
+    # A missing ACK does not prove that the first command failed.
+
+    success = send_command(
+        vehicle,
+        mavutil.mavlink.MAV_CMD_NAV_TAKEOFF,
+        [0, 0, 0, 0, 0, 0, altitude],
+        retries=1
+    )
+
+    if not success:
+        raise RuntimeError(
+            "Takeoff was not acknowledged. "
+            "Check vehicle state before proceeding."
+        )
+
+    print("Takeoff command accepted.")
+
+
+# ============================================================
+# POSITION INFORMATION
+# ============================================================
+
+def get_global_position(vehicle):
+
+    message = vehicle.recv_match(
+        type="GLOBAL_POSITION_INT",
+        blocking=True,
+        timeout=5
+    )
+
+    if message is None:
+        raise TimeoutError("Position information unavailable.")
+
+    latitude = message.lat / 1e7
+    longitude = message.lon / 1e7
+    relative_altitude = message.relative_alt / 1000
+
+    return latitude, longitude, relative_altitude
+
+
+# ============================================================
+# WAYPOINT NAVIGATION
+# ============================================================
+
+def calculate_waypoint(lat, lon, distance):
+
+    # Approximate local displacement towards north-east.
+
+    latitude_offset = distance / 111111
+
+    longitude_offset = (
+        distance /
+        (111111 * max(0.01, abs(math.cos(math.radians(lat)))))
+    )
+
+    return (
+        lat + latitude_offset,
+        lon + longitude_offset
+    )
+
+
+def navigate_to_waypoint(vehicle):
+
+    print("\nReading current position...")
+
+    lat, lon, altitude = get_global_position(vehicle)
+
+    target_lat, target_lon = calculate_waypoint(
+        lat,
+        lon,
+        WAYPOINT_DISTANCE
+    )
+
+    print("Current position:", lat, lon)
+    print("Target position:", target_lat, target_lon)
+
+    # Position fields active.
+    # Velocity, acceleration, yaw and yaw rate ignored.
+
+    type_mask = 0x0DF8
+
+    vehicle.mav.set_position_target_global_int_send(
+        0,
+        vehicle.target_system,
+        vehicle.target_component,
+        mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT,
+        type_mask,
+        int(target_lat * 1e7),
+        int(target_lon * 1e7),
+        WAYPOINT_ALTITUDE,
+        0, 0, 0,
+        0, 0, 0,
+        0, 0
+    )
+
+    print("Waypoint target transmitted.")
+
+    print(
+        "Note: Position-target messages do not use "
+        "COMMAND_ACK. Monitor vehicle position to "
+        "verify navigation."
+    )
+
+
+# ============================================================
+# TELEMETRY MONITORING AND LOGGING
+# ============================================================
+
+def telemetry_logger(vehicle, duration=LOG_DURATION):
+
+    print("\nStarting telemetry logger...")
+    print(f"Recording for {duration} seconds.")
+
+    fields = [
+        "timestamp",
+        "latitude",
+        "longitude",
+        "relative_altitude",
+        "ground_speed",
+        "heading",
+        "roll",
+        "pitch",
+        "yaw",
+        "battery_voltage",
+        "armed",
+        "flight_mode"
+    ]
+
+    data = {
+        "latitude": None,
+        "longitude": None,
+        "relative_altitude": None,
+        "ground_speed": None,
+        "heading": None,
+        "roll": None,
+        "pitch": None,
+        "yaw": None,
+        "battery_voltage": None,
+        "armed": None,
+        "flight_mode": "UNKNOWN"
+    }
+
+    rows = []
+
+    start = time.monotonic()
+    last_record = 0
+
+    with open(CSV_FILE, "w", newline="") as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fields
+        )
+
+        writer.writeheader()
+
+        while time.monotonic() - start < duration:
+
+            message = vehicle.recv_match(
+                blocking=False
+            )
+
+            if message is not None:
+
+                msg_type = message.get_type()
+
+                if msg_type == "GLOBAL_POSITION_INT":
+
+                    data["latitude"] = message.lat / 1e7
+                    data["longitude"] = message.lon / 1e7
+
+                    data["relative_altitude"] = (
+                        message.relative_alt / 1000
+                    )
+
+                    vx = message.vx / 100
+                    vy = message.vy / 100
+
+                    data["ground_speed"] = math.sqrt(
+                        vx ** 2 + vy ** 2
+                    )
+
+                    if message.hdg != 65535:
+                        data["heading"] = message.hdg / 100
+
+                elif msg_type == "ATTITUDE":
+
+                    data["roll"] = math.degrees(
+                        message.roll
+                    )
+
+                    data["pitch"] = math.degrees(
+                        message.pitch
+                    )
+
+                    data["yaw"] = math.degrees(
+                        message.yaw
+                    )
+
+                elif msg_type == "SYS_STATUS":
+
+                    if message.voltage_battery != 65535:
+
+                        data["battery_voltage"] = (
+                            message.voltage_battery / 1000
+                        )
+
+                elif msg_type == "BATTERY_STATUS":
+
+                    if message.voltages:
+
+                        valid_voltages = [
+                            v for v in message.voltages
+                            if v != 0 and v != 65535
+                        ]
+
+                        if valid_voltages:
+
+                            data["battery_voltage"] = (
+                                sum(valid_voltages) / 1000
+                            )
+
+                elif msg_type == "HEARTBEAT":
+
+                    data["armed"] = bool(
+                        message.base_mode &
+                        mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED
+                    )
+
+                    data["flight_mode"] = (
+                        mavutil.mode_string_v10(message)
+                    )
+
+            elapsed = time.monotonic() - start
+
+            if elapsed - last_record >= LOG_INTERVAL:
+
+                row = {
+                    "timestamp": datetime.now(
+                        timezone.utc
+                    ).isoformat(),
+
+                    **data
+                }
+
+                writer.writerow(row)
+                file.flush()
+
+                rows.append(row)
+
+                print(
+                    f"Recorded {len(rows)} | "
+                    f"Altitude: {data['relative_altitude']} m | "
+                    f"Speed: {data['ground_speed']} m/s | "
+                    f"Mode: {data['flight_mode']}"
+                )
+
+                last_record = elapsed
+
+            time.sleep(0.05)
+
+    print("\nTelemetry logging completed.")
+    print("Records:", len(rows))
+    print("Saved:", CSV_FILE)
+
+    return rows
+
+
+# ============================================================
+# MATPLOTLIB VISUALISATION
+# ============================================================
+
+def plot_telemetry(rows):
+
+    if not rows:
+        print("No telemetry data available for plotting.")
+        return
+
+    times = list(range(len(rows)))
+
+    altitude = [
+        row["relative_altitude"] for row in rows
+    ]
+
+    speed = [
+        row["ground_speed"] for row in rows
+    ]
+
+    plt.figure(figsize=(10, 5))
+
+    plt.plot(times, altitude, label="Altitude (m)")
+
+    plt.xlabel("Time (seconds)")
+    plt.ylabel("Altitude (m)")
+    plt.title("UAV Altitude vs Time")
+    plt.grid(True)
+    plt.legend()
+
+    plt.tight_layout()
+    plt.savefig("altitude_plot.png")
+    plt.close()
+
+    plt.figure(figsize=(10, 5))
+
+    plt.plot(times, speed, label="Ground Speed (m/s)")
+
+    plt.xlabel("Time (seconds)")
+    plt.ylabel("Ground Speed (m/s)")
+    plt.title("UAV Ground Speed vs Time")
+    plt.grid(True)
+    plt.legend()
+
+    plt.tight_layout()
+    plt.savefig("speed_plot.png")
+    plt.close()
+
+    print("Graphs saved:")
+    print("altitude_plot.png")
+    print("speed_plot.png")
+
+
+# ============================================================
+# GUIDED CONTROL WORKFLOW
+# ============================================================
+
+def guided_control(vehicle):
+
+    print("\n--- GUIDED CONTROL WORKFLOW ---")
+
+    if get_armed_state(vehicle) is True:
+        raise RuntimeError(
+            "Vehicle is already armed. "
+            "Check its state before starting."
+        )
+
+    set_flight_mode(vehicle, "GUIDED")
+
+    arm_vehicle(vehicle)
+
+    takeoff(vehicle, TAKEOFF_ALTITUDE)
+
+    print("\nMonitoring takeoff altitude...")
+
+    deadline = time.monotonic() + 60
+
+    while time.monotonic() < deadline:
+
+        lat, lon, altitude = get_global_position(vehicle)
+
+        print(
+            f"Relative altitude: {altitude:.2f} m"
+        )
+
+        if altitude >= TAKEOFF_ALTITUDE * 0.9:
+            print("Takeoff altitude reached.")
+            break
+
+    else:
+        raise TimeoutError("Takeoff altitude not reached.")
+
+    navigate_to_waypoint(vehicle)
+
+    print("\nWaypoint target sent.")
+
+    print(
+        "Monitoring waypoint navigation is required "
+        "before declaring arrival."
+    )
+
+    # No automatic second waypoint or disarm is performed.
+    # The operator can inspect telemetry and request RTL.
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="ArduPilot SITL MAVLink application"
+    )
+
+    parser.add_argument(
+        "--control",
+        action="store_true",
+        help="Enable Guided-mode SITL control sequence"
+    )
+
+    parser.add_argument(
+        "--duration",
+        type=int,
+        default=LOG_DURATION,
+        help="Telemetry logging duration in seconds"
+    )
+
+    args = parser.parse_args()
+
+    vehicle = None
+
+    try:
+
+        vehicle = connect_vehicle()
+
+        print_vehicle_status(vehicle)
+
+        if args.control:
+
+            print("\nCONTROL MODE ENABLED.")
+
+            confirmation = input(
+                "Confirm that this is a SITL instance "
+                "and not a real aircraft. Type SITL: "
+            )
+
+            if confirmation != "SITL":
+                print("Control sequence cancelled.")
+                return
+
+            guided_control(vehicle)
+
+        rows = telemetry_logger(
+            vehicle,
+            duration=args.duration
+        )
+
+        plot_telemetry(rows)
+
+        print("\n--- FINAL VEHICLE STATUS ---")
+
+        print_vehicle_status(vehicle)
+
+        print("\nApplication completed.")
+
+    except KeyboardInterrupt:
+
+        print("\nApplication interrupted by user.")
+
+    except Exception as error:
+
+        print("\nERROR:", error)
+
+    finally:
+
+        if vehicle is not None:
+
+            print("\nClosing MAVLink connection.")
+
+            vehicle.close()
+
+
+if __name__ == "__main__":
+    main()
+
 
 DAY 5
 
