@@ -128,43 +128,35 @@ DAY 4
 This Python script successfully controls an ArduCopter simulated drone using pymavlink. First, it connects to SITL and verifies the vehicle's initial state. It requests autopilot information and switches the drone from LAND to GUIDED mode. Next, it sends an ARM command and confirms acceptance through COMMAND_ACK. The drone then takes off to 5 metres while Python continuously monitors altitude. After reaching the target, the script switches to LAND mode, monitors descent and verifies automatic disarming. Finally, it reports the vehicle's state as disarmed in LAND mode.
 
 
-import argparse
-import csv
-import math
-import os
-import sys
-import time
-from datetime import datetime, timezone
+    import argparse
+    import csv
+    import math
+    import os
+    import sys
+    import time
+    from datetime import datetime, timezone
 
-from pymavlink import mavutil
-import matplotlib.pyplot as plt
+    from pymavlink import mavutil
+    import matplotlib.pyplot as plt
 
+CONFIGURATION
 
- ============================================================
-# CONFIGURATION
-# ============================================================
+    CONNECTION = "udp:127.0.0.1:14550"
 
-CONNECTION = "udp:127.0.0.1:14550"
+    HEARTBEAT_TIMEOUT = 10
+    COMMAND_TIMEOUT = 5
+    MAX_RETRIES = 3
 
-HEARTBEAT_TIMEOUT = 10
-COMMAND_TIMEOUT = 5
-MAX_RETRIES = 3
+    LOG_DURATION = 60
+    LOG_INTERVAL = 1.0
 
-LOG_DURATION = 60
-LOG_INTERVAL = 1.0
+    TAKEOFF_ALTITUDE = 10.0
+    WAYPOINT_DISTANCE = 10.0
+    WAYPOINT_ALTITUDE = 10.0
 
-TAKEOFF_ALTITUDE = 10.0
-WAYPOINT_DISTANCE = 10.0
-WAYPOINT_ALTITUDE = 10.0
-
-CSV_FILE = "telemetry.csv"
-PLOT_FILE = "telemetry_plot.png"
-
-
-# ============================================================
-# MAVLINK CONNECTION
-# ============================================================
-
+    CSV_FILE = "telemetry.csv"
+    PLOT_FILE = "telemetry_plot.png"
+    
 def connect_vehicle():
 
     print("\nConnecting to ArduPilot SITL...")
@@ -199,10 +191,7 @@ def connect_vehicle():
 
     return vehicle
 
-
-# ============================================================
-# VEHICLE STATUS
-# ============================================================
+VEHICLE STATUS
 
 def get_armed_state(vehicle):
 
@@ -243,16 +232,17 @@ def print_vehicle_status(vehicle):
     print("Flight mode:", get_flight_mode(vehicle))
 
 
-# ============================================================
-# COMMAND ACKNOWLEDGEMENT
-# ============================================================
 
-def send_command(
-    vehicle,
-    command,
-    params=None,
-    retries=MAX_RETRIES
-):
+COMMAND ACKNOWLEDGEMENT
+
+
+def send_command
+(
+     vehicle,
+     command,
+     params=None,
+     retries=MAX_RETRIES
+     ):
 
     if params is None:
         params = [0] * 7
@@ -309,9 +299,8 @@ def send_command(
     return False
 
 
-# ============================================================
-# FLIGHT MODE
-# ============================================================
+FLIGHT MODE
+
 
 def set_flight_mode(vehicle, mode):
 
@@ -354,9 +343,8 @@ def set_flight_mode(vehicle, mode):
     )
 
 
-# ============================================================
-# ARM AND DISARM
-# ============================================================
+ARM AND DISARM
+
 
 def arm_vehicle(vehicle):
 
@@ -398,9 +386,7 @@ def disarm_vehicle(vehicle):
         raise RuntimeError("Disarming command failed.")
 
 
-# ============================================================
-# TAKEOFF
-# ============================================================
+TAKEOFF
 
 def takeoff(vehicle, altitude):
 
@@ -425,9 +411,8 @@ def takeoff(vehicle, altitude):
     print("Takeoff command accepted.")
 
 
-# ============================================================
-# POSITION INFORMATION
-# ============================================================
+POSITION INFORMATION
+
 
 def get_global_position(vehicle):
 
@@ -447,9 +432,7 @@ def get_global_position(vehicle):
     return latitude, longitude, relative_altitude
 
 
-# ============================================================
-# WAYPOINT NAVIGATION
-# ============================================================
+WAYPOINT NAVIGATION
 
 def calculate_waypoint(lat, lon, distance):
 
@@ -511,9 +494,7 @@ def navigate_to_waypoint(vehicle):
     )
 
 
-# ============================================================
-# TELEMETRY MONITORING AND LOGGING
-# ============================================================
+TELEMETRY MONITORING AND LOGGING
 
 def telemetry_logger(vehicle, duration=LOG_DURATION):
 
@@ -675,9 +656,7 @@ def telemetry_logger(vehicle, duration=LOG_DURATION):
     return rows
 
 
-# ============================================================
-# MATPLOTLIB VISUALISATION
-# ============================================================
+MATPLOTLIB VISUALISATION
 
 def plot_telemetry(rows):
 
@@ -728,9 +707,7 @@ def plot_telemetry(rows):
     print("speed_plot.png")
 
 
-# ============================================================
-# GUIDED CONTROL WORKFLOW
-# ============================================================
+GUIDED CONTROL WORKFLOW
 
 def guided_control(vehicle):
 
