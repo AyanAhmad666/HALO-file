@@ -119,10 +119,18 @@ DAY 4
 
 
 <img width="476" height="627" alt="image" src="https://github.com/user-attachments/assets/27b77f54-c5da-417e-ab9f-4d23e643ef1d" />
-
+.
 <img width="425" height="907" alt="image" src="https://github.com/user-attachments/assets/bf4f6134-3118-47ae-8935-ac5a20c666f6" />
-
+.
 <img width="346" height="86" alt="image" src="https://github.com/user-attachments/assets/1f226bdc-c1d4-4e38-a20c-56116e508966" />
+
+
+This Python script successfully controls an ArduCopter simulated drone using pymavlink. First, it connects to SITL and verifies the vehicle's initial state. It requests autopilot information and switches the drone from LAND to GUIDED mode. Next, it sends an ARM command and confirms acceptance through COMMAND_ACK. The drone then takes off to 5 metres while Python continuously monitors altitude. After reaching the target, the script switches to LAND mode, monitors descent and verifies automatic disarming. Finally, it reports the vehicle's state as disarmed in LAND mode.
+
+
+
+DAY 5
+
 
 
 
