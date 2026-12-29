@@ -49,18 +49,18 @@ DAY 3
 Explain each logged telemetry parameter
 
 Parameter	Explanation
-Latitude          - Geographic position of the UAV north or south of the Equator.
-Longitude         - Geographic position east or west of the Prime Meridian.
-Relative altitude -	Vertical height measured relative to the home position.
-Ground speed	    - Horizontal speed of the UAV relative to the ground, measured in m/s.
-Heading	Direction - In which the UAV's nose is pointing, measured in degrees (0–360°).
-Roll	            - Rotation around the longitudinal axis, causing the UAV to tilt left or right.
-Pitch	            - Rotation around the lateral axis, causing the UAV's nose to move up or down.
-Yaw	              - Rotation around the vertical axis, changing the UAV's direction.
-Battery voltage	  - Electrical voltage supplied by the battery, indicating its current electrical state.
-Armed state	      - Indicates whether the flight controller has enabled the motors for operation.
-Flight mode	      - Current operating mode, such as Stabilize, AltHold, Loiter or Guided.
-Timestamp	        - Records the exact time at which a telemetry sample was collected.
+1) Latitude          - Geographic position of the UAV north or south of the Equator.
+2) Longitude         - Geographic position east or west of the Prime Meridian.
+3) Relative altitude -	Vertical height measured relative to the home position.
+4) Ground speed	    - Horizontal speed of the UAV relative to the ground, measured in m/s.
+5) Heading	Direction - In which the UAV's nose is pointing, measured in degrees (0–360°).
+6) Roll	            - Rotation around the longitudinal axis, causing the UAV to tilt left or right.
+7) Pitch	            - Rotation around the lateral axis, causing the UAV's nose to move up or down.
+8) Yaw	              - Rotation around the vertical axis, changing the UAV's direction.
+9) Battery voltage	  - Electrical voltage supplied by the battery, indicating its current electrical state.
+10) Armed state	      - Indicates whether the flight controller has enabled the motors for operation.
+11) Flight mode	      - Current operating mode, such as Stabilize, AltHold, Loiter or Guided.
+12) Timestamp	        - Records the exact time at which a telemetry sample was collected.
 
 
 
