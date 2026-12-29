@@ -117,3 +117,12 @@ plt.show()
 
 DAY 4
 
+
+<img width="476" height="627" alt="image" src="https://github.com/user-attachments/assets/27b77f54-c5da-417e-ab9f-4d23e643ef1d" />
+
+<img width="425" height="907" alt="image" src="https://github.com/user-attachments/assets/bf4f6134-3118-47ae-8935-ac5a20c666f6" />
+
+<img width="346" height="86" alt="image" src="https://github.com/user-attachments/assets/1f226bdc-c1d4-4e38-a20c-56116e508966" />
+
+
+
