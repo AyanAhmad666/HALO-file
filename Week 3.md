@@ -28,7 +28,10 @@ GLOBAL_POSITION_INT message This message provides the estimated global position 
 The ATTITUDE message provides the orientation of the UAV relative to its reference coordinate frame. It contains three important rotational angles: roll, pitch, yaw.
 
 
+
+
 DAY 2
+
 
 - Script establishes a connection without errors.
 - Successfully receives a heartbeat.
@@ -39,7 +42,9 @@ DAY 2
 The Python script has successfully connected to ArduPilot SITL using the pymavlink library. It received a heartbeat, identifying System ID 1 and Component ID 0. It continuously reads heartbeat messages and displays the vehicle's status. Currently, the simulated drone is disarmed and operating in STABILIZE mode.
 
 
+
 DAY 3
+
 
 Explain each logged telemetry parameter
 
@@ -57,6 +62,9 @@ Armed state	      - Indicates whether the flight controller has enabled the moto
 Flight mode	      - Current operating mode, such as Stabilize, AltHold, Loiter or Guided.
 Timestamp	        - Records the exact time at which a telemetry sample was collected.
 
+
+
+Produce a CSV containing at least five telemetry parameters.
 
 import pandas as pd
 import matplotlib.pyplot as plt
