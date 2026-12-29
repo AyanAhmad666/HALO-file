@@ -70,8 +70,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 df = pd.read_csv("telemetry.csv")
-
-# Calculate elapsed time
 df["timestamp"] = pd.to_datetime(df["timestamp"])
 time = (df["timestamp"] - df["timestamp"].iloc[0]).dt.total_seconds()
 
@@ -83,6 +81,9 @@ plt.title("UAV Altitude vs Time")
 plt.grid(True)
 
 plt.show()
+
+
+- Record at least 60 seconds of simulated telemetry.
 
 
 <img width="847" height="1025" alt="image" src="https://github.com/user-attachments/assets/369b4aae-abf3-40e1-9b91-100571880675" />
